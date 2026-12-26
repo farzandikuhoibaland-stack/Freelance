@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ service.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ service.title }}</h1>
+
+{% if not service.is_active %}
+    <p><span class="badge">PAUSED</span></p>
+{% endif %}
+
+<p>{{ service.category.name }} | {{ service.created_at|date:"d.m.Y" }} | Views: {{ service.views }}</p>
+
+<div class="service">
+    <div>
+        <img class="service-photo" src="{{ service.photo.url }}" alt="{{ service.title }}">
+        <h2>About this service</h2>
+        {{ service.description|linebreaks }}
+    </div>
+
+    <div class="panel">
+        <p class="price">{{ service.price }} so'm</p>
+        <p>Delivery: {{ service.delivery_days }} days</p>
+
+        <h2>Freelancer</h2>
+        {% if service.freelancer.avatar %}
+            <img class="avatar" src="{{ service.freelancer.avatar.url }}" alt="{{ service.freelancer.username }}">
+        {% endif %}
+        <p>{{ service.freelancer.username }}</p>
+        <p>{{ service.freelancer.get_city_display }}</p>
+    </div>
+</div>
+{% endblock %}
