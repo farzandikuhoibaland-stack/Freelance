@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load stars %}
+
+{% block title %}Statistics{% endblock %}
+
+{% block content %}
+<h1>Statistics</h1>
+
+<div class="numbers">
+    <p><b>{{ services_count }}</b> active services</p>
+    <p><b>{{ orders_count }}</b> orders</p>
+    <p><b>{{ done_count }}</b> done orders</p>
+    <p><b>{{ money }}</b> so'm in done orders</p>
+</div>
+
+<div class="tables">
+    <div class="card">
+        <h2>Categories</h2>
+        <table>
+            <tr><th>Name</th><th>Services</th><th>Average price</th></tr>
+            {% for category in categories %}
+                <tr>
+                    <td><a href="{% url 'category-detail' category.pk %}">{{ category.name }}</a></td>
+                    <td>{{ category.total }}</td>
+                    <td>{{ category.avg_price|floatformat:0|default:"-" }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Orders by status</h2>
+        <table>
+            {% for status in statuses %}
+                <tr>
+                    <td><span class="badge {{ status.value }}">{{ status.name }}</span></td>
+                    <td>{{ status.total }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Top 5 freelancers</h2>
+        <table>
+            {% for freelancer in top_freelancers %}
+                <tr>
+                    <td><a href="{% url 'freelancer-detail' freelancer.service__freelancer %}">{{ freelancer.service__freelancer__username }}</a></td>
+                    <td>{{ freelancer.total }} so'm</td>
+                </tr>
+            {% empty %}
+                <tr><td>No done orders yet</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Top 5 by rating</h2>
+        <table>
+            {% for service in top_rated %}
+                <tr>
+                    <td><a href="{% url 'service-detail' service.pk %}">{{ service.title }}</a></td>
+                    <td>{{ service.avg_rating|stars }} {{ service.avg_rating|floatformat:1 }}</td>
+                </tr>
+            {% empty %}
+                <tr><td>No reviews yet</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Top 5 most ordered</h2>
+        <table>
+            {% for service in top_ordered %}
+                <tr>
+                    <td><a href="{% url 'service-detail' service.pk %}">{{ service.title }}</a></td>
+                    <td>{{ service.total }}</td>
+                </tr>
+            {% empty %}
+                <tr><td>No orders yet</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

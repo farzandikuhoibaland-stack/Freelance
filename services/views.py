@@ -263,3 +263,43 @@ def review_delete(request, pk):
     review = get_object_or_404(Review, pk=pk, author=request.user)
     review.delete()
     return redirect('service-detail', review.service_id)
+
+
+def stats(request):
+    active = Q(services__is_active=True)
+    done_orders = Order.objects.filter(status='done')
+
+    categories = Category.objects.annotate(
+        total=Count('services', filter=active),
+        avg_price=Avg('services__price', filter=active),
+    )
+
+    totals = {}
+    for row in Order.objects.values('status').annotate(total=Count('id')):
+        totals[row['status']] = row['total']
+
+    statuses = []
+    for value, name in Order.STATUS_CHOICES:
+        statuses.append({'value': value, 'name': name, 'total': totals.get(value, 0)})
+
+    top_freelancers = done_orders.values(
+        'service__freelancer', 'service__freelancer__username'
+    ).annotate(total=Sum('price')).order_by('-total')[:5]
+
+    services = Service.objects.filter(is_active=True)
+    top_rated = services.annotate(avg_rating=Avg('reviews__rating'))
+    top_rated = top_rated.filter(avg_rating__isnull=False).order_by('-avg_rating')[:5]
+    top_ordered = services.annotate(total=Count('orders'))
+    top_ordered = top_ordered.filter(total__gt=0).order_by('-total')[:5]
+
+    return render(request, 'services/stats.html', {
+        'services_count': services.count(),
+        'orders_count': Order.objects.count(),
+        'done_count': done_orders.count(),
+        'money': done_orders.aggregate(total=Sum('price'))['total'] or 0,
+        'categories': categories.order_by('name'),
+        'statuses': statuses,
+        'top_freelancers': top_freelancers,
+        'top_rated': top_rated,
+        'top_ordered': top_ordered,
+    })

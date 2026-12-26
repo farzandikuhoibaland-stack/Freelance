@@ -17,4 +17,5 @@ urlpatterns = [
     path('category/<int:pk>/', views.category_detail, name='category-detail'),
     path('review-create/<int:pk>/', views.review_create, name='review-create'),
     path('review-delete/<int:pk>/', views.review_delete, name='review-delete'),
+    path('stats/', views.stats, name='stats'),
 ]
