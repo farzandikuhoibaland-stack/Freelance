@@ -9,6 +9,18 @@ from .forms import ServiceForm
 from .models import Category, Service
 
 
+def home(request):
+    services = Service.objects.filter(is_active=True).select_related('category', 'freelancer')
+    categories = Category.objects.annotate(
+        total=Count('services', filter=Q(services__is_active=True))
+    )
+
+    return render(request, 'services/home.html', {
+        'new_services': services.order_by('-created_at')[:8],
+        'categories': categories.order_by('name'),
+    })
+
+
 def service_list(request):
     services = Service.objects.filter(is_active=True)
 

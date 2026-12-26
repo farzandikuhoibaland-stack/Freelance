@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero">
+    <h1>Find a freelancer for your next project</h1>
+    <p>Freelancers sell services, clients order them.</p>
+
+    <form class="search" action="{% url 'service-list' %}" method="get">
+        <input type="text" name="q" placeholder="What do you need?">
+        <button class="button" type="submit">Search</button>
+    </form>
+</div>
+
+<h2>Categories</h2>
+<div class="categories">
+    {% for category in categories %}
+        <a href="{% url 'service-list' %}?category={{ category.pk }}">{{ category.name }} ({{ category.total }})</a>
+    {% empty %}
+        <p>No categories yet.</p>
+    {% endfor %}
+</div>
+
+<h2>New services</h2>
+<div class="cards">
+    {% for service in new_services %}
+        {% include 'services/card.html' %}
+    {% empty %}
+        <p>No services yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -14,10 +14,6 @@ from .forms import ProfileForm
 from .models import EmailCode, User
 
 
-def home(request):
-    return render(request, 'base.html')
-
-
 def send_code(user):
     code = str(secrets.randbelow(900000) + 100000)
     EmailCode.objects.create(user=user, code=code)
