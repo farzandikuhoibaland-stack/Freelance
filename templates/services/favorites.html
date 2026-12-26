@@ -6,8 +6,8 @@
 <h1>Favorites</h1>
 
 <div class="cards">
-    {% for favorite in favorites %}
-        {% include 'services/card.html' with service=favorite.service show_remove=True %}
+    {% for service in services %}
+        {% include 'services/card.html' with show_remove=True %}
     {% empty %}
         <p>You have no favorites yet</p>
     {% endfor %}

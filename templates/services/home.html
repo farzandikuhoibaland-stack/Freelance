@@ -20,6 +20,15 @@
     {% endfor %}
 </div>
 
+{% if best_services %}
+    <h2>Best services</h2>
+    <div class="cards">
+        {% for service in best_services %}
+            {% include 'services/card.html' %}
+        {% endfor %}
+    </div>
+{% endif %}
+
 <h2>New services</h2>
 <div class="cards">
     {% for service in new_services %}

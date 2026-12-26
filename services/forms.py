@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Service
+from .models import Review, Service
 
 
 class ServiceForm(forms.ModelForm):
@@ -39,3 +39,16 @@ class ServiceForm(forms.ModelForm):
         if len(description) < 30:
             raise forms.ValidationError('Write at least 30 characters.')
         return description
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ['rating', 'text']
+        widgets = {'text': forms.Textarea(attrs={'rows': 4})}
+
+    def clean_text(self):
+        text = self.cleaned_data['text']
+        if len(text) < 10:
+            raise forms.ValidationError('Write at least 10 characters.')
+        return text

@@ -47,6 +47,7 @@
             <option value="cheap" {% if request.GET.sort == 'cheap' %}selected{% endif %}>Cheapest</option>
             <option value="expensive" {% if request.GET.sort == 'expensive' %}selected{% endif %}>Most expensive</option>
             <option value="fast" {% if request.GET.sort == 'fast' %}selected{% endif %}>Fastest</option>
+            <option value="rating" {% if request.GET.sort == 'rating' %}selected{% endif %}>Best rated</option>
         </select>
     </div>
     <div>

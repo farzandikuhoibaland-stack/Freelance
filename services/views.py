@@ -6,24 +6,32 @@ from django.views.decorators.http import require_POST
 from accounts.models import CITY_CHOICES
 from orders.models import Order
 
-from .forms import ServiceForm
-from .models import Category, Favorite, Service
+from .forms import ReviewForm, ServiceForm
+from .models import Category, Favorite, Review, Service
+
+
+def get_services():
+    return Service.objects.select_related('category', 'freelancer').annotate(
+        avg_rating=Avg('reviews__rating')
+    )
 
 
 def home(request):
-    services = Service.objects.filter(is_active=True).select_related('category', 'freelancer')
+    services = get_services().filter(is_active=True)
+    best_services = services.filter(avg_rating__isnull=False)
     categories = Category.objects.annotate(
         total=Count('services', filter=Q(services__is_active=True))
     )
 
     return render(request, 'services/home.html', {
         'new_services': services.order_by('-created_at')[:8],
+        'best_services': best_services.order_by('-avg_rating')[:4],
         'categories': categories.order_by('name'),
     })
 
 
 def service_list(request):
-    services = Service.objects.filter(is_active=True)
+    services = get_services().filter(is_active=True)
 
     q = request.GET.get('q', '').strip()
     category = request.GET.get('category', '')
@@ -60,36 +68,59 @@ def service_list(request):
         services = services.order_by('-price')
     elif sort == 'fast':
         services = services.order_by('delivery_days')
+    elif sort == 'rating':
+        services = services.order_by('-avg_rating')
     else:
         services = services.order_by('-created_at')
 
     return render(request, 'services/service_list.html', {
-        'services': services.select_related('category', 'freelancer'),
+        'services': services,
         'stats': stats,
         'categories': Category.objects.order_by('name'),
         'cities': CITY_CHOICES,
     })
 
 
-def service_detail(request, pk):
-    service = get_object_or_404(Service.objects.select_related('category', 'freelancer'), pk=pk)
-    service.views += 1
-    service.save(update_fields=['views'])
+def can_review(user, service):
+    if not user.is_authenticated or user == service.freelancer:
+        return False
 
+    has_order = Order.objects.filter(client=user, service=service, status='done').exists()
+    has_review = Review.objects.filter(author=user, service=service).exists()
+    return has_order and not has_review
+
+
+def show_service(request, service, review_form):
     is_saved = False
     if request.user.is_authenticated:
         is_saved = service.favorited_by.filter(user=request.user).exists()
 
-    other_services = Service.objects.filter(freelancer=service.freelancer, is_active=True)
-    other_services = other_services.exclude(pk=pk).select_related('category', 'freelancer')
+    freelancer_reviews = Review.objects.filter(service__freelancer=service.freelancer)
+    other_services = get_services().filter(freelancer=service.freelancer, is_active=True)
+    other_services = other_services.exclude(pk=service.pk)
 
     return render(request, 'services/service_detail.html', {
         'service': service,
         'is_saved': is_saved,
         'done_count': service.orders.filter(status='done').count(),
         'saved_count': service.favorited_by.count(),
+        'freelancer_rating': freelancer_reviews.aggregate(avg=Avg('rating'))['avg'],
+        'reviews': service.reviews.select_related('author').order_by('-created_at'),
+        'review_form': review_form,
         'other_services': other_services.order_by('-created_at')[:4],
     })
+
+
+def service_detail(request, pk):
+    service = get_object_or_404(get_services(), pk=pk)
+    service.views += 1
+    service.save(update_fields=['views'])
+
+    review_form = None
+    if can_review(request.user, service):
+        review_form = ReviewForm()
+
+    return show_service(request, service, review_form)
 
 
 @login_required
@@ -149,7 +180,7 @@ def service_pause(request, pk):
 
 @login_required
 def my_services(request):
-    services = Service.objects.filter(freelancer=request.user)
+    services = get_services().filter(freelancer=request.user)
     stats = services.aggregate(
         total=Count('id'),
         active=Count('id', filter=Q(is_active=True)),
@@ -158,7 +189,7 @@ def my_services(request):
     stats['orders'] = Order.objects.filter(service__freelancer=request.user).count()
 
     return render(request, 'services/my_services.html', {
-        'services': services.select_related('category', 'freelancer').order_by('-created_at'),
+        'services': services.order_by('-created_at'),
         'stats': stats,
     })
 
@@ -177,7 +208,7 @@ def categories(request):
 
 def category_detail(request, pk):
     category = get_object_or_404(Category, pk=pk)
-    services = category.services.filter(is_active=True).select_related('category', 'freelancer')
+    services = get_services().filter(category=category, is_active=True)
 
     return render(request, 'services/category_detail.html', {
         'category': category,
@@ -187,12 +218,10 @@ def category_detail(request, pk):
 
 @login_required
 def favorites(request):
-    favorites = request.user.favorites.select_related(
-        'service', 'service__category', 'service__freelancer'
-    )
+    services = get_services().filter(favorited_by__user=request.user)
 
     return render(request, 'services/favorites.html', {
-        'favorites': favorites.order_by('-created_at'),
+        'services': services.order_by('-favorited_by__created_at'),
     })
 
 
@@ -208,3 +237,29 @@ def favorite_toggle(request, pk):
         Favorite.objects.create(user=request.user, service=service)
 
     return redirect('service-detail', pk)
+
+
+@login_required
+@require_POST
+def review_create(request, pk):
+    service = get_object_or_404(get_services(), pk=pk)
+    if not can_review(request.user, service):
+        return redirect('service-detail', pk)
+
+    form = ReviewForm(request.POST)
+    if form.is_valid():
+        review = form.save(commit=False)
+        review.author = request.user
+        review.service = service
+        review.save()
+        return redirect('service-detail', pk)
+
+    return show_service(request, service, form)
+
+
+@login_required
+@require_POST
+def review_delete(request, pk):
+    review = get_object_or_404(Review, pk=pk, author=request.user)
+    review.delete()
+    return redirect('service-detail', review.service_id)

@@ -345,3 +345,11 @@ a.button {
 .order b {
     flex: 1 1 240px;
 }
+
+.review {
+    margin-bottom: 14px;
+    padding: 6px 18px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}

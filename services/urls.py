@@ -15,4 +15,6 @@ urlpatterns = [
     path('favorite-toggle/<int:pk>/', views.favorite_toggle, name='favorite-toggle'),
     path('categories/', views.categories, name='categories'),
     path('category/<int:pk>/', views.category_detail, name='category-detail'),
+    path('review-create/<int:pk>/', views.review_create, name='review-create'),
+    path('review-delete/<int:pk>/', views.review_delete, name='review-delete'),
 ]
