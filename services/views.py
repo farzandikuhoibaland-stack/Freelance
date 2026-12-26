@@ -1,6 +1,8 @@
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+
 from .forms import ServiceForm
 from .models import Service
 
@@ -49,7 +51,7 @@ def service_delete(request, pk):
 
     if request.method == 'POST':
         service.delete()
-        return redirect('home')
+        return redirect('my-services')
 
     return render(request, 'services/service_delete.html', {'service': service})
 
@@ -61,3 +63,18 @@ def service_pause(request, pk):
     service.is_active = not service.is_active
     service.save()
     return redirect('service-detail', pk)
+
+
+@login_required
+def my_services(request):
+    services = Service.objects.filter(freelancer=request.user)
+    stats = services.aggregate(
+        total=Count('id'),
+        active=Count('id', filter=Q(is_active=True)),
+        views=Sum('views'),
+    )
+
+    return render(request, 'services/my_services.html', {
+        'services': services.select_related('category', 'freelancer').order_by('-created_at'),
+        'stats': stats,
+    })

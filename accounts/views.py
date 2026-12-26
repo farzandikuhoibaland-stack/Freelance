@@ -1,12 +1,15 @@
 import secrets
 from datetime import timedelta
+
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
+from django.core.validators import validate_email
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+
 from .forms import ProfileForm
 from .models import EmailCode, User
 
@@ -63,9 +66,12 @@ def register(request):
         elif User.objects.filter(username=username).exists():
             errors['username'] = 'This username is taken.'
 
-        if not email.endswith('@gmail.com'):
-            errors['email'] = 'The email must end with @gmail.com.'
-        elif User.objects.filter(email__iexact=email).exists():
+        try:
+            validate_email(email)
+        except ValidationError:
+            errors['email'] = 'Write a correct email.'
+
+        if User.objects.filter(email__iexact=email).exists():
             errors['email'] = 'This email is taken.'
 
         try:
