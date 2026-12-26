@@ -156,3 +156,13 @@ textarea {
         grid-template-columns: 1fr;
     }
 }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.danger {
+    background: var(--red);
+}

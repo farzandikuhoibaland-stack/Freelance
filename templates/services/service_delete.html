@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete service{% endblock %}
+
+{% block content %}
+<form class="panel" method="post">
+    {% csrf_token %}
+    <h1>Are you sure?</h1>
+    <p>Delete "{{ service.title }}"?</p>
+
+    <button class="button danger" type="submit">Delete</button>
+    <p><a href="{% url 'service-detail' service.pk %}">Cancel</a></p>
+</form>
+{% endblock %}

@@ -22,6 +22,19 @@
         <p class="price">{{ service.price }} so'm</p>
         <p>Delivery: {{ service.delivery_days }} days</p>
 
+        {% if user == service.freelancer %}
+            <div class="actions">
+                <a href="{% url 'service-update' service.pk %}">Edit</a>
+                <a href="{% url 'service-delete' service.pk %}">Delete</a>
+                <form action="{% url 'service-pause' service.pk %}" method="post">
+                    {% csrf_token %}
+                    <button class="link" type="submit">
+                        {% if service.is_active %}Pause{% else %}Activate{% endif %}
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+
         <h2>Freelancer</h2>
         {% if service.freelancer.avatar %}
             <img class="avatar" src="{{ service.freelancer.avatar.url }}" alt="{{ service.freelancer.username }}">

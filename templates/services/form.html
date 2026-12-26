@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 
-{% block title %}Post a service{% endblock %}
+{% block title %}{% if form.instance.pk %}Edit service{% else %}Post a service{% endif %}{% endblock %}
 
 {% block content %}
 <form class="panel" method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    <h1>Post a service</h1>
+    <h1>{% if form.instance.pk %}Edit service{% else %}Post a service{% endif %}</h1>
 
     {% for field in form %}
         <label for="{{ field.id_for_label }}">{{ field.label }}</label>
