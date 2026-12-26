@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Service
+from .models import Category, Favorite, Service
 
 
 class CategoryAdmin(admin.ModelAdmin):
@@ -14,5 +14,10 @@ class ServiceAdmin(admin.ModelAdmin):
     search_fields = ['title']
 
 
+class FavoriteAdmin(admin.ModelAdmin):
+    list_display = ['user', 'service', 'created_at']
+
+
 admin.site.register(Category, CategoryAdmin)
 admin.site.register(Service, ServiceAdmin)
+admin.site.register(Favorite, FavoriteAdmin)

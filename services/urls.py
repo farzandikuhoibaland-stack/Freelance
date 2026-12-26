@@ -11,6 +11,8 @@ urlpatterns = [
     path('service-delete/<int:pk>/', views.service_delete, name='service-delete'),
     path('service-pause/<int:pk>/', views.service_pause, name='service-pause'),
     path('my-services/', views.my_services, name='my-services'),
+    path('favorites/', views.favorites, name='favorites'),
+    path('favorite-toggle/<int:pk>/', views.favorite_toggle, name='favorite-toggle'),
     path('categories/', views.categories, name='categories'),
     path('category/<int:pk>/', views.category_detail, name='category-detail'),
 ]

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Favorites{% endblock %}
+
+{% block content %}
+<h1>Favorites</h1>
+
+<div class="cards">
+    {% for favorite in favorites %}
+        {% include 'services/card.html' with service=favorite.service show_remove=True %}
+    {% empty %}
+        <p>You have no favorites yet</p>
+    {% endfor %}
+</div>
+{% endblock %}

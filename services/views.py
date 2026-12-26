@@ -6,7 +6,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import CITY_CHOICES
 
 from .forms import ServiceForm
-from .models import Category, Service
+from .models import Category, Favorite, Service
 
 
 def home(request):
@@ -75,11 +75,17 @@ def service_detail(request, pk):
     service.views += 1
     service.save(update_fields=['views'])
 
+    is_saved = False
+    if request.user.is_authenticated:
+        is_saved = service.favorited_by.filter(user=request.user).exists()
+
     other_services = Service.objects.filter(freelancer=service.freelancer, is_active=True)
     other_services = other_services.exclude(pk=pk).select_related('category', 'freelancer')
 
     return render(request, 'services/service_detail.html', {
         'service': service,
+        'is_saved': is_saved,
+        'saved_count': service.favorited_by.count(),
         'other_services': other_services.order_by('-created_at')[:4],
     })
 
@@ -169,3 +175,28 @@ def category_detail(request, pk):
         'category': category,
         'services': services.order_by('-created_at'),
     })
+
+
+@login_required
+def favorites(request):
+    favorites = request.user.favorites.select_related(
+        'service', 'service__category', 'service__freelancer'
+    )
+
+    return render(request, 'services/favorites.html', {
+        'favorites': favorites.order_by('-created_at'),
+    })
+
+
+@login_required
+@require_POST
+def favorite_toggle(request, pk):
+    service = get_object_or_404(Service, pk=pk)
+    favorite = Favorite.objects.filter(user=request.user, service=service).first()
+
+    if favorite:
+        favorite.delete()
+    elif service.freelancer != request.user:
+        Favorite.objects.create(user=request.user, service=service)
+
+    return redirect('service-detail', pk)

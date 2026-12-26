@@ -33,7 +33,17 @@
                     </button>
                 </form>
             </div>
+        {% elif user.is_authenticated %}
+            <form action="{% url 'favorite-toggle' service.pk %}" method="post">
+                {% csrf_token %}
+                <button class="button" type="submit">
+                    {% if is_saved %}💔 Remove{% else %}❤️ Save{% endif %}
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">❤️ Save</a>
         {% endif %}
+        <p>Saved by: {{ saved_count }}</p>
 
         <h2>Freelancer</h2>
         {% if service.freelancer.avatar %}

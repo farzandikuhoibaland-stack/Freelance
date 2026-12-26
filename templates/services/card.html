@@ -25,4 +25,11 @@
             </form>
         </div>
     {% endif %}
+
+    {% if show_remove %}
+        <form action="{% url 'favorite-toggle' service.pk %}" method="post">
+            {% csrf_token %}
+            <button class="link" type="submit">💔 Remove</button>
+        </form>
+    {% endif %}
 </div>
