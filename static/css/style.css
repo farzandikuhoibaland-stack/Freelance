@@ -278,3 +278,33 @@ textarea {
     border-radius: 8px;
     text-decoration: none;
 }
+
+.panel {
+    overflow-wrap: anywhere;
+}
+
+.pending {
+    background: #ffe9a8;
+    color: #5c4200;
+}
+
+.in_progress {
+    background: #cfe3fb;
+    color: #0d437c;
+}
+
+.done {
+    background: #cbeed6;
+    color: #12572c;
+}
+
+.cancelled {
+    background: #f8d3d8;
+    color: #861329;
+}
+
+a.button {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+}

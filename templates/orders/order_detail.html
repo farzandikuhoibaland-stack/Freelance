@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.pk }}{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <h1>Order {{ order.pk }}</h1>
+    <p><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></p>
+
+    <p>Service: <a href="{% url 'service-detail' order.service.pk %}">{{ order.service.title }}</a></p>
+    <p>Client: {{ order.client.username }}</p>
+    <p>Freelancer: {{ order.service.freelancer.username }}</p>
+    <p>Price: <b>{{ order.price }} so'm</b></p>
+    <p>Created: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+    <p>Updated: {{ order.updated_at|date:"d.m.Y H:i" }}</p>
+
+    <h2>What the client needs</h2>
+    {{ order.requirements|linebreaks }}
+</div>
+{% endblock %}

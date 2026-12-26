@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}New order{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <h1>New order</h1>
+    <img class="service-photo" src="{{ service.photo.url }}" alt="{{ service.title }}">
+    <h2>{{ service.title }}</h2>
+    <p class="price">{{ service.price }} so'm</p>
+    <p>Delivery: {{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+                <p class="error">{{ error }}</p>
+            {% endfor %}
+        {% endfor %}
+
+        <button class="button" type="submit">Send order</button>
+        <p><a href="{% url 'service-detail' service.pk %}">Cancel</a></p>
+    </form>
+</div>
+{% endblock %}

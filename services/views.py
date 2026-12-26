@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.models import CITY_CHOICES
+from orders.models import Order
 
 from .forms import ServiceForm
 from .models import Category, Favorite, Service
@@ -85,6 +86,7 @@ def service_detail(request, pk):
     return render(request, 'services/service_detail.html', {
         'service': service,
         'is_saved': is_saved,
+        'done_count': service.orders.filter(status='done').count(),
         'saved_count': service.favorited_by.count(),
         'other_services': other_services.order_by('-created_at')[:4],
     })
@@ -148,6 +150,7 @@ def my_services(request):
         active=Count('id', filter=Q(is_active=True)),
         views=Sum('views'),
     )
+    stats['orders'] = Order.objects.filter(service__freelancer=request.user).count()
 
     return render(request, 'services/my_services.html', {
         'services': services.select_related('category', 'freelancer').order_by('-created_at'),

@@ -22,6 +22,10 @@
         <p class="price">{{ service.price }} so'm</p>
         <p>Delivery: {{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</p>
 
+        {% if user != service.freelancer and service.is_active %}
+            <a class="button" href="{% url 'order-create' service.pk %}">Order now</a>
+        {% endif %}
+
         {% if user == service.freelancer %}
             <div class="actions">
                 <a href="{% url 'service-update' service.pk %}">Edit</a>
@@ -41,8 +45,9 @@
                 </button>
             </form>
         {% else %}
-            <a href="{% url 'login' %}">❤️ Save</a>
+            <p><a href="{% url 'login' %}">❤️ Save</a></p>
         {% endif %}
+        <p>Done orders: {{ done_count }}</p>
         <p>Saved by: {{ saved_count }}</p>
 
         <h2>Freelancer</h2>
