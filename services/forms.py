@@ -12,7 +12,6 @@ class ServiceForm(forms.ModelForm):
             'delivery_days': 'Delivery days',
         }
         widgets = {
-            'title': forms.TextInput(attrs={'placeholder': 'I will design a modern logo'}),
             'description': forms.Textarea(attrs={'rows': 5}),
             'photo': forms.FileInput(),
         }
