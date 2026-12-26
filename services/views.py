@@ -147,3 +147,25 @@ def my_services(request):
         'services': services.select_related('category', 'freelancer').order_by('-created_at'),
         'stats': stats,
     })
+
+
+def categories(request):
+    active = Q(services__is_active=True)
+    categories = Category.objects.annotate(
+        total=Count('services', filter=active),
+        avg_price=Avg('services__price', filter=active),
+    )
+
+    return render(request, 'services/categories.html', {
+        'categories': categories.order_by('name'),
+    })
+
+
+def category_detail(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+    services = category.services.filter(is_active=True).select_related('category', 'freelancer')
+
+    return render(request, 'services/category_detail.html', {
+        'category': category,
+        'services': services.order_by('-created_at'),
+    })

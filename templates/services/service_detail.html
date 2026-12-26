@@ -9,7 +9,7 @@
     <p><span class="badge">PAUSED</span></p>
 {% endif %}
 
-<p>{{ service.category.name }} | {{ service.created_at|date:"d.m.Y" }} | Views: {{ service.views }}</p>
+<p><a href="{% url 'category-detail' service.category.pk %}">{{ service.category.name }}</a> | {{ service.created_at|date:"d.m.Y" }} | Views: {{ service.views }}</p>
 
 <div class="service">
     <div>

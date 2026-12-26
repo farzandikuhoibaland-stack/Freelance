@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'categories' %}">All categories</a></p>
+<h1>{{ category.name }}</h1>
+
+<div class="cards">
+    {% for service in services %}
+        {% include 'services/card.html' %}
+    {% empty %}
+        <p>No services in this category yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

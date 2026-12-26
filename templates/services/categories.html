@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<h1>Categories</h1>
+
+<div class="cards">
+    {% for category in categories %}
+        <div class="card">
+            <h3><a href="{% url 'category-detail' category.pk %}">{{ category.name }}</a></h3>
+            <p>Services: {{ category.total }}</p>
+            {% if category.total %}
+                <p>Average price: {{ category.avg_price|floatformat:0 }} so'm</p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No categories yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
