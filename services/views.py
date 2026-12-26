@@ -2,10 +2,8 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Max, Min, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-
 from accounts.models import CITY_CHOICES
 from orders.models import Order
-
 from .forms import ReviewForm, ServiceForm
 from .models import Category, Favorite, Review, Service
 

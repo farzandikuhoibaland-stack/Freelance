@@ -1,6 +1,5 @@
 import secrets
 from datetime import timedelta
-
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
@@ -10,7 +9,6 @@ from django.core.validators import validate_email
 from django.db.models import Avg, Count, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-
 from orders.models import Order
 from services.models import Review
 from services.views import get_services
