@@ -1,13 +1,27 @@
+import secrets
+from datetime import timedelta
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.shortcuts import redirect, render
-
-from .models import User
+from django.core.mail import send_mail
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from .models import EmailCode, User
 
 
 def home(request):
     return render(request, 'base.html')
+
+
+def send_code(user):
+    code = str(secrets.randbelow(900000) + 100000)   
+    EmailCode.objects.create(user=user, code=code)
+    send_mail(
+        subject='Your code for FreelanceHub',
+        message=f'Hello, {user.username}! Your code: {code}',
+        from_email=None,   
+        recipient_list=[user.email],
+    )
 
 
 def register(request):
@@ -20,6 +34,11 @@ def register(request):
         email = request.POST.get('email', '').strip().lower()
         password = request.POST.get('password', '')
         password2 = request.POST.get('password2', '')
+
+        
+        not_confirmed = User.objects.filter(is_active=False, last_login=None)
+        not_confirmed.filter(username=username).delete()
+        not_confirmed.filter(email=email).delete()
 
         if not username or '@' in username:
             errors['username'] = 'Write a username without @.'
@@ -40,15 +59,49 @@ def register(request):
             errors['password2'] = 'The passwords are different.'
 
         if not errors:
-            user = User.objects.create_user(username=username, email=email, password=password)
-            login(request, user)
-            return redirect('home')
+            user = User.objects.create_user(
+                username=username, email=email, password=password, is_active=False
+            )
+            send_code(user)
+            return redirect('verify-code', user.pk)
 
     return render(request, 'accounts/register.html', {
         'errors': errors,
         'username': username,
         'email': email,
     })
+
+
+def verify_code(request, pk):
+    user = get_object_or_404(User, pk=pk, is_active=False, last_login=None)
+    error = ''
+
+    if request.method == 'POST':
+        code = request.POST.get('code', '').strip()
+        email_code = user.codes.last()
+        email_code.tries += 1
+        email_code.save()
+
+        if timezone.now() - email_code.created_at > timedelta(minutes=10):
+            error = 'This code is too old. Ask for a new one.'
+        elif email_code.tries > 5:
+            error = 'Too many tries. Ask for a new code.'
+        elif email_code.code != code:
+            error = 'Wrong code.'
+        else:
+            user.is_active = True
+            user.save()
+            login(request, user)
+            return redirect('home')
+
+    return render(request, 'accounts/verify_code.html', {'error': error, 'pk': pk})
+
+
+def resend_code(request, pk):
+    user = get_object_or_404(User, pk=pk, is_active=False, last_login=None)
+    if request.method == 'POST':
+        send_code(user)
+    return redirect('verify-code', pk)
 
 
 def login_view(request):
@@ -63,7 +116,7 @@ def login_view(request):
         if user:
             login(request, user)
             return redirect('home')
-        error = 'Wrong username, email or password.'
+        error = 'Wrong data, or your email is not confirmed.'
 
     return render(request, 'accounts/login.html', {'error': error, 'username': username})
 

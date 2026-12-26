@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User
+from .models import EmailCode, User
 
 
 class CustomUserAdmin(UserAdmin):
@@ -13,4 +13,9 @@ class CustomUserAdmin(UserAdmin):
     )
 
 
+class EmailCodeAdmin(admin.ModelAdmin):
+    list_display = ['user', 'code', 'tries', 'created_at']
+
+
 admin.site.register(User, CustomUserAdmin)
+admin.site.register(EmailCode, EmailCodeAdmin)

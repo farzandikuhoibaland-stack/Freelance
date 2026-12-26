@@ -12,6 +12,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = os.getenv('SECRET_KEY')
+GMAIL_USER = os.getenv('GMAIL_USER')
+APP_PASSWORD = os.getenv('APP_PASSWORD')
 
 # Only for your own computer. On a real server: DEBUG = False and your domain in ALLOWED_HOSTS
 DEBUG = True
@@ -25,6 +27,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
     'accounts',
 ]
 
@@ -86,9 +89,33 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static and media files
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+
+if GMAIL_USER:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': 'smtp.gmail.com',
+                'port': 587,
+                'use_tls': True,
+                'username': GMAIL_USER,
+                'password': APP_PASSWORD,
+                'timeout': 10,
+            },
+        },
+    }
+    DEFAULT_FROM_EMAIL = GMAIL_USER
+else:
+    
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
