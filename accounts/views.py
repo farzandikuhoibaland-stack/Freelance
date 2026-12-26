@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+
 from .models import EmailCode, User
 
 
@@ -14,7 +15,7 @@ def home(request):
 
 
 def send_code(user):
-    code = str(secrets.randbelow(900000) + 100000)   
+    code = str(secrets.randbelow(900000) + 100000)  
     EmailCode.objects.create(user=user, code=code)
     send_mail(
         subject='Your code for FreelanceHub',
@@ -22,6 +23,23 @@ def send_code(user):
         from_email=None,   
         recipient_list=[user.email],
     )
+
+
+def check_code(user, code):
+    email_code = user.codes.last()
+    if not email_code:
+        return 'Ask for a new code.'
+
+    email_code.tries += 1
+    email_code.save()
+
+    if timezone.now() - email_code.created_at > timedelta(minutes=10):
+        return 'This code is too old. Ask for a new one.'
+    if email_code.tries > 5:
+        return 'Too many tries. Ask for a new code.'
+    if email_code.code != code:
+        return 'Wrong code.'
+    return ''
 
 
 def register(request):
@@ -35,7 +53,6 @@ def register(request):
         password = request.POST.get('password', '')
         password2 = request.POST.get('password2', '')
 
-        
         not_confirmed = User.objects.filter(is_active=False, last_login=None)
         not_confirmed.filter(username=username).delete()
         not_confirmed.filter(email=email).delete()
@@ -78,19 +95,11 @@ def verify_code(request, pk):
 
     if request.method == 'POST':
         code = request.POST.get('code', '').strip()
-        email_code = user.codes.last()
-        email_code.tries += 1
-        email_code.save()
-
-        if timezone.now() - email_code.created_at > timedelta(minutes=10):
-            error = 'This code is too old. Ask for a new one.'
-        elif email_code.tries > 5:
-            error = 'Too many tries. Ask for a new code.'
-        elif email_code.code != code:
-            error = 'Wrong code.'
-        else:
+        error = check_code(user, code)
+        if not error:
             user.is_active = True
             user.save()
+            user.codes.all().delete()   
             login(request, user)
             return redirect('home')
 
@@ -125,3 +134,48 @@ def logout_view(request):
     if request.method == 'POST':
         logout(request)
     return redirect('home')
+
+
+def password_reset(request):
+    error = ''
+    email = ''
+
+    if request.method == 'POST':
+        email = request.POST.get('email', '').strip()
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+        if user:
+            send_code(user)
+            return redirect('password-reset-confirm', user.pk)
+        error = 'There is no active user with this email.'
+
+    return render(request, 'accounts/password_reset.html', {'error': error, 'email': email})
+
+
+def password_reset_confirm(request, pk):
+    user = get_object_or_404(User, pk=pk, is_active=True)
+    errors = {}
+
+    if request.method == 'POST':
+        code = request.POST.get('code', '').strip()
+        password = request.POST.get('password', '')
+        password2 = request.POST.get('password2', '')
+
+        try:
+            validate_password(password)
+        except ValidationError as error:
+            errors['password'] = error.messages[0]
+
+        if password != password2:
+            errors['password2'] = 'The passwords are different.'
+
+        code_error = check_code(user, code)
+        if code_error:
+            errors['code'] = code_error
+
+        if not errors:
+            user.set_password(password)  
+            user.save()
+            user.codes.all().delete()
+            return redirect('login')
+
+    return render(request, 'accounts/password_reset_confirm.html', {'errors': errors})

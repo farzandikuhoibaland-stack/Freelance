@@ -89,12 +89,12 @@ USE_I18N = True
 USE_TZ = True
 
 
+
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
-
 
 
 if GMAIL_USER:
@@ -113,7 +113,7 @@ if GMAIL_USER:
     }
     DEFAULT_FROM_EMAIL = GMAIL_USER
 else:
-    
+
     MAILERS = {
         'default': {
             'BACKEND': 'django.core.mail.backends.console.EmailBackend',

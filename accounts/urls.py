@@ -8,4 +8,6 @@ urlpatterns = [
     path('resend-code/<int:pk>/', views.resend_code, name='resend-code'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
+    path('password-reset/', views.password_reset, name='password-reset'),
+    path('password-reset-confirm/<int:pk>/', views.password_reset_confirm, name='password-reset-confirm'),
 ]

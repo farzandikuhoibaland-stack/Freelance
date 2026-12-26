@@ -15,6 +15,7 @@
     <p class="error">{{ error }}</p>
 
     <button class="button" type="submit">Login</button>
+    <p><a href="{% url 'password-reset' %}">Forgot password?</a></p>
     <p>No account yet? <a href="{% url 'register' %}">Register</a></p>
 </form>
 {% endblock %}
