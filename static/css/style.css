@@ -1,4 +1,3 @@
-/* Colors: dark blue and soft yellow */
 :root {
     --page: #17243d;
     --navbar: #121d33;
@@ -31,7 +30,6 @@ main {
     padding: 32px 16px;
 }
 
-/* Navbar */
 .navbar {
     display: flex;
     flex-wrap: wrap;
@@ -53,7 +51,6 @@ main {
     text-decoration: none;
 }
 
-/* A button that looks like a link: Logout, Send a new code */
 .link {
     padding: 0;
     border: none;
@@ -64,7 +61,6 @@ main {
     cursor: pointer;
 }
 
-/* Forms */
 .panel {
     max-width: 420px;
     margin: 0 auto;
@@ -84,7 +80,9 @@ label {
     font-weight: bold;
 }
 
-input {
+input,
+select,
+textarea {
     width: 100%;
     padding: 11px;
     border: 1px solid #6580ab;
@@ -110,4 +108,11 @@ input {
     font: inherit;
     font-weight: bold;
     cursor: pointer;
+}
+
+.avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
 }

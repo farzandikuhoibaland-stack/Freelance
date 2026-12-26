@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="panel">
+    {% if user.avatar %}
+        <img class="avatar" src="{{ user.avatar.url }}" alt="{{ user.username }}">
+    {% else %}
+        <p>No avatar</p>
+    {% endif %}
+
+    <h1>{{ user.username }}</h1>
+    <p>Name: {{ user.first_name }} {{ user.last_name }}</p>
+    <p>Email: {{ user.email }}</p>
+    <p>Phone: {{ user.phone }}</p>
+    <p>City: {{ user.get_city_display }}</p>
+    <p>Bio: {{ user.bio }}</p>
+
+    <a href="{% url 'profile-edit' %}">Edit profile</a>
+</div>
+{% endblock %}

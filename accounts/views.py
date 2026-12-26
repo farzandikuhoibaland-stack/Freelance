@@ -1,12 +1,13 @@
 import secrets
 from datetime import timedelta
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-
+from .forms import ProfileForm
 from .models import EmailCode, User
 
 
@@ -15,12 +16,12 @@ def home(request):
 
 
 def send_code(user):
-    code = str(secrets.randbelow(900000) + 100000)  
+    code = str(secrets.randbelow(900000) + 100000)
     EmailCode.objects.create(user=user, code=code)
     send_mail(
         subject='Your code for FreelanceHub',
         message=f'Hello, {user.username}! Your code: {code}',
-        from_email=None,   
+        from_email=None,
         recipient_list=[user.email],
     )
 
@@ -70,7 +71,7 @@ def register(request):
         try:
             validate_password(password)
         except ValidationError as error:
-            errors['password'] = error.messages[0]
+            errors['password'] = ' '.join(error.messages)
 
         if password != password2:
             errors['password2'] = 'The passwords are different.'
@@ -99,7 +100,7 @@ def verify_code(request, pk):
         if not error:
             user.is_active = True
             user.save()
-            user.codes.all().delete()   
+            user.codes.all().delete()
             login(request, user)
             return redirect('home')
 
@@ -163,7 +164,7 @@ def password_reset_confirm(request, pk):
         try:
             validate_password(password)
         except ValidationError as error:
-            errors['password'] = error.messages[0]
+            errors['password'] = ' '.join(error.messages)
 
         if password != password2:
             errors['password2'] = 'The passwords are different.'
@@ -173,9 +174,27 @@ def password_reset_confirm(request, pk):
             errors['code'] = code_error
 
         if not errors:
-            user.set_password(password)  
+            user.set_password(password)
             user.save()
             user.codes.all().delete()
             return redirect('login')
 
     return render(request, 'accounts/password_reset_confirm.html', {'errors': errors})
+
+
+@login_required
+def profile(request):
+    return render(request, 'accounts/profile.html')
+
+
+@login_required
+def profile_edit(request):
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            return redirect('profile')
+    else:
+        form = ProfileForm(instance=request.user)
+
+    return render(request, 'accounts/profile_edit.html', {'form': form})

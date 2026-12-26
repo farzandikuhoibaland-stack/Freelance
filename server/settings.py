@@ -1,8 +1,3 @@
-"""
-Settings for FreelanceHub.
-
-Secrets are NOT written here. They live in the .env file (see .env.example).
-"""
 import os
 from pathlib import Path
 
@@ -15,7 +10,6 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 GMAIL_USER = os.getenv('GMAIL_USER')
 APP_PASSWORD = os.getenv('APP_PASSWORD')
 
-# Only for your own computer. On a real server: DEBUG = False and your domain in ALLOWED_HOSTS
 DEBUG = True
 ALLOWED_HOSTS = []
 
@@ -68,7 +62,6 @@ DATABASES = {
 }
 
 
-# Users and login
 AUTH_USER_MODEL = 'accounts.User'
 AUTHENTICATION_BACKENDS = ['accounts.backends.EmailOrUsername']
 
@@ -82,12 +75,10 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# Language and time
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Asia/Tashkent'
 USE_I18N = True
 USE_TZ = True
-
 
 
 STATIC_URL = '/static/'
@@ -113,7 +104,6 @@ if GMAIL_USER:
     }
     DEFAULT_FROM_EMAIL = GMAIL_USER
 else:
-
     MAILERS = {
         'default': {
             'BACKEND': 'django.core.mail.backends.console.EmailBackend',
