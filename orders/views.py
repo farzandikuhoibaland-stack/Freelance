@@ -39,3 +39,35 @@ def order_detail(request, pk):
         raise Http404
 
     return render(request, 'orders/order_detail.html', {'order': order})
+
+
+@login_required
+def my_orders(request):
+    orders = Order.objects.filter(client=request.user)
+    status = request.GET.get('status', 'all')
+    if status != 'all':
+        orders = orders.filter(status=status)
+
+    orders = orders.select_related('service', 'service__freelancer')
+
+    return render(request, 'orders/my_orders.html', {
+        'orders': orders.order_by('-created_at'),
+        'statuses': Order.STATUS_CHOICES,
+        'status': status,
+    })
+
+
+@login_required
+def incoming_orders(request):
+    orders = Order.objects.filter(service__freelancer=request.user)
+    status = request.GET.get('status', 'all')
+    if status != 'all':
+        orders = orders.filter(status=status)
+
+    orders = orders.select_related('service', 'client')
+
+    return render(request, 'orders/incoming_orders.html', {
+        'orders': orders.order_by('-created_at'),
+        'statuses': Order.STATUS_CHOICES,
+        'status': status,
+    })

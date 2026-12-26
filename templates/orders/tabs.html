@@ -1,0 +1,6 @@
+<div class="tabs">
+    <a href="?status=all" {% if status == 'all' %}class="active"{% endif %}>All</a>
+    {% for value, name in statuses %}
+        <a href="?status={{ value }}" {% if status == value %}class="active"{% endif %}>{{ name }}</a>
+    {% endfor %}
+</div>

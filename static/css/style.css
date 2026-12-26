@@ -308,3 +308,40 @@ a.button {
     text-align: center;
     text-decoration: none;
 }
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tabs a {
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.tabs .active {
+    background: var(--yellow);
+    color: var(--navbar);
+}
+
+.order {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    margin-bottom: 12px;
+    padding: 14px 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.order b {
+    flex: 1 1 240px;
+}
