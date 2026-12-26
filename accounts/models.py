@@ -22,6 +22,10 @@ class User(AbstractUser):
     def __str__(self):
         return self.username
 
+    def pending_orders_count(self):
+        from orders.models import Order
+        return Order.objects.filter(service__freelancer=self, status='pending').count()
+
 
 class EmailCode(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='codes')

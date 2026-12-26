@@ -126,11 +126,16 @@ def service_update(request, pk):
 def service_delete(request, pk):
     service = get_object_or_404(Service, pk=pk, freelancer=request.user)
 
-    if request.method == 'POST':
-        service.delete()
-        return redirect('my-services')
+    error = ''
 
-    return render(request, 'services/service_delete.html', {'service': service})
+    if request.method == 'POST':
+        if service.orders.filter(status='in_progress').exists():
+            error = "You can't delete this service. It has orders in progress."
+        else:
+            service.delete()
+            return redirect('my-services')
+
+    return render(request, 'services/service_delete.html', {'service': service, 'error': error})
 
 
 @login_required

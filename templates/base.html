@@ -20,7 +20,9 @@
         {% if user.is_authenticated %}
             <a href="{% url 'favorites' %}">Favorites</a>
             <a href="{% url 'my-orders' %}">My orders</a>
-            <a href="{% url 'incoming-orders' %}">Incoming orders</a>
+            {% with count=user.pending_orders_count %}
+                <a href="{% url 'incoming-orders' %}">📥 Orders{% if count %} ({{ count }}){% endif %}</a>
+            {% endwith %}
             <a href="{% url 'my-services' %}">My services</a>
             <a href="{% url 'profile' %}">Profile</a>
             <form action="{% url 'logout' %}" method="post">

@@ -1,11 +1,25 @@
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from services.models import Service
 
 from .forms import OrderForm
 from .models import Order
+
+
+def get_allowed_statuses(order, user):
+    if user == order.service.freelancer:
+        if order.status == 'pending':
+            return ['in_progress', 'cancelled']
+        if order.status == 'in_progress':
+            return ['done']
+
+    if user == order.client and order.status == 'pending':
+        return ['cancelled']
+
+    return []
 
 
 @login_required
@@ -38,7 +52,24 @@ def order_detail(request, pk):
     if request.user != order.client and request.user != order.service.freelancer:
         raise Http404
 
-    return render(request, 'orders/order_detail.html', {'order': order})
+    return render(request, 'orders/order_detail.html', {
+        'order': order,
+        'allowed': get_allowed_statuses(order, request.user),
+    })
+
+
+@login_required
+@require_POST
+def order_status(request, pk):
+    order = get_object_or_404(Order, pk=pk)
+    status = request.POST.get('status')
+
+    if status not in get_allowed_statuses(order, request.user):
+        raise Http404
+
+    order.status = status
+    order.save()
+    return redirect('order-detail', pk)
 
 
 @login_required

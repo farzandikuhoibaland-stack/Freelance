@@ -16,5 +16,29 @@
 
     <h2>What the client needs</h2>
     {{ order.requirements|linebreaks }}
+
+    {% if 'in_progress' in allowed %}
+        <form action="{% url 'order-status' order.pk %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="in_progress">
+            <button class="button" type="submit">Accept</button>
+        </form>
+    {% endif %}
+
+    {% if 'done' in allowed %}
+        <form action="{% url 'order-status' order.pk %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="done">
+            <button class="button" type="submit">Mark as done</button>
+        </form>
+    {% endif %}
+
+    {% if 'cancelled' in allowed %}
+        <form action="{% url 'order-status' order.pk %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="cancelled">
+            <button class="button danger" type="submit">{% if user == order.client %}Cancel{% else %}Decline{% endif %}</button>
+        </form>
+    {% endif %}
 </div>
 {% endblock %}
