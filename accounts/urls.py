@@ -12,4 +12,5 @@ urlpatterns = [
     path('password-reset-confirm/<int:pk>/', views.password_reset_confirm, name='password-reset-confirm'),
     path('profile/', views.profile, name='profile'),
     path('profile-edit/', views.profile_edit, name='profile-edit'),
+    path('freelancer/<int:pk>/', views.freelancer_detail, name='freelancer-detail'),
 ]

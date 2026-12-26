@@ -87,7 +87,7 @@
         {% if service.freelancer.avatar %}
             <img class="avatar" src="{{ service.freelancer.avatar.url }}" alt="{{ service.freelancer.username }}">
         {% endif %}
-        <p>{{ service.freelancer.username }}</p>
+        <p><a href="{% url 'freelancer-detail' service.freelancer.pk %}">{{ service.freelancer.username }}</a></p>
         <p>{{ service.freelancer.get_city_display }}</p>
         {% if freelancer_rating %}
             <p>{{ freelancer_rating|stars }} {{ freelancer_rating|floatformat:1 }}</p>

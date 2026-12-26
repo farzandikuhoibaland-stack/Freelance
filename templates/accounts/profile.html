@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load stars %}
 
 {% block title %}Profile{% endblock %}
 
@@ -17,6 +18,16 @@
     <p>City: {{ user.get_city_display }}</p>
     <p>Bio: {{ user.bio }}</p>
 
-    <a href="{% url 'profile-edit' %}">Edit profile</a>
+    <h2>My numbers</h2>
+    <p>My orders: <b>{{ orders_count }}</b></p>
+    <p>My services: <b>{{ services_count }}</b></p>
+    <p>Done orders as a freelancer: <b>{{ done_count }}</b></p>
+    <p>Money earned: <b>{{ money }} so'm</b></p>
+    <p>Rating: {% if avg_rating %}{{ avg_rating|stars }} {{ avg_rating|floatformat:1 }}{% else %}no reviews{% endif %}</p>
+
+    <div class="actions">
+        <a href="{% url 'profile-edit' %}">Edit profile</a>
+        <a href="{% url 'freelancer-detail' user.pk %}">My public page</a>
+    </div>
 </div>
 {% endblock %}

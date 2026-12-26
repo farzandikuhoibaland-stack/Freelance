@@ -9,7 +9,7 @@
 
     <p>Service: <a href="{% url 'service-detail' order.service.pk %}">{{ order.service.title }}</a></p>
     <p>Client: {{ order.client.username }}</p>
-    <p>Freelancer: {{ order.service.freelancer.username }}</p>
+    <p>Freelancer: <a href="{% url 'freelancer-detail' order.service.freelancer.pk %}">{{ order.service.freelancer.username }}</a></p>
     <p>Price: <b>{{ order.price }} so'm</b></p>
     <p>Created: {{ order.created_at|date:"d.m.Y H:i" }}</p>
     <p>Updated: {{ order.updated_at|date:"d.m.Y H:i" }}</p>

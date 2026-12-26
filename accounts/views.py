@@ -7,8 +7,13 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
+from django.db.models import Avg, Count, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+
+from orders.models import Order
+from services.models import Review
+from services.views import get_services
 
 from .forms import ProfileForm
 from .models import EmailCode, User
@@ -186,7 +191,16 @@ def password_reset_confirm(request, pk):
 
 @login_required
 def profile(request):
-    return render(request, 'accounts/profile.html')
+    done_orders = Order.objects.filter(service__freelancer=request.user, status='done')
+    reviews = Review.objects.filter(service__freelancer=request.user)
+
+    return render(request, 'accounts/profile.html', {
+        'orders_count': request.user.orders.count(),
+        'services_count': request.user.services.count(),
+        'done_count': done_orders.count(),
+        'money': done_orders.aggregate(total=Sum('price'))['total'] or 0,
+        'avg_rating': reviews.aggregate(avg=Avg('rating'))['avg'],
+    })
 
 
 @login_required
@@ -200,3 +214,19 @@ def profile_edit(request):
         form = ProfileForm(instance=request.user)
 
     return render(request, 'accounts/profile_edit.html', {'form': form})
+
+
+def freelancer_detail(request, pk):
+    freelancer = get_object_or_404(User, pk=pk, is_active=True)
+    services = get_services().filter(freelancer=freelancer, is_active=True)
+    done_orders = Order.objects.filter(service__freelancer=freelancer, status='done')
+    reviews = Review.objects.filter(service__freelancer=freelancer)
+
+    return render(request, 'accounts/freelancer_detail.html', {
+        'freelancer': freelancer,
+        'services': services.order_by('-created_at'),
+        'services_count': services.count(),
+        'done_count': done_orders.count(),
+        'rating': reviews.aggregate(avg=Avg('rating'), count=Count('id')),
+        'reviews': reviews.select_related('author', 'service').order_by('-created_at')[:5],
+    })
