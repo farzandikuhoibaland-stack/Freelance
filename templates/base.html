@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}FreelanceHub{% endblock %}</title>
+    <link rel="icon" href="{% static 'logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="logo" href="{% url 'home' %}">
+            <img src="{% static 'logo.svg' %}" alt="" width="34">
+            FreelanceHub
+        </a>
+
+        {% if user.is_authenticated %}
+            <span>{{ user.username }}</span>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button class="link" type="submit">Logout</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </header>
+
+    <main>
+        {% block content %}
+            <h1>Find a freelancer for your next project</h1>
+            <p>Freelancers sell services, clients order them.</p>
+        {% endblock %}
+    </main>
+</body>
+</html>
