@@ -20,7 +20,7 @@
 
     <div class="panel">
         <p class="price">{{ service.price }} so'm</p>
-        <p>Delivery: {{ service.delivery_days }} days</p>
+        <p>Delivery: {{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</p>
 
         {% if user == service.freelancer %}
             <div class="actions">
@@ -43,4 +43,13 @@
         <p>{{ service.freelancer.get_city_display }}</p>
     </div>
 </div>
+
+{% if other_services %}
+    <h2>Other services from this freelancer</h2>
+    <div class="cards">
+        {% for service in other_services %}
+            {% include 'services/card.html' %}
+        {% endfor %}
+    </div>
+{% endif %}
 {% endblock %}

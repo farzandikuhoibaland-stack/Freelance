@@ -11,7 +11,7 @@
         {{ service.freelancer.username }}
     </p>
 
-    <p><b>{{ service.price }} so'm</b> | {{ service.delivery_days }} days</p>
+    <p><b>{{ service.price }} so'm</b> | {{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</p>
 
     {% if show_buttons %}
         <div class="actions">

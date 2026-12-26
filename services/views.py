@@ -1,10 +1,61 @@
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Q, Sum
+from django.db.models import Avg, Count, Max, Min, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from accounts.models import CITY_CHOICES
+
 from .forms import ServiceForm
-from .models import Service
+from .models import Category, Service
+
+
+def service_list(request):
+    services = Service.objects.filter(is_active=True)
+
+    q = request.GET.get('q', '').strip()
+    category = request.GET.get('category', '')
+    price_from = request.GET.get('price_from', '')
+    price_to = request.GET.get('price_to', '')
+    days = request.GET.get('days', '')
+    city = request.GET.get('city', '')
+    sort = request.GET.get('sort', '')
+
+    if q:
+        services = services.filter(title__icontains=q)
+    if category.isdecimal():
+        services = services.filter(category_id=category)
+    if price_from.isdecimal():
+        services = services.filter(price__gte=price_from)
+    if price_to.isdecimal():
+        services = services.filter(price__lte=price_to)
+    if days.isdecimal():
+        services = services.filter(delivery_days__lte=days)
+    if city:
+        services = services.filter(freelancer__city=city)
+
+    stats = services.aggregate(
+        total=Count('id'),
+        min_price=Min('price'),
+        max_price=Max('price'),
+        avg_price=Avg('price'),
+        avg_days=Avg('delivery_days'),
+    )
+
+    if sort == 'cheap':
+        services = services.order_by('price')
+    elif sort == 'expensive':
+        services = services.order_by('-price')
+    elif sort == 'fast':
+        services = services.order_by('delivery_days')
+    else:
+        services = services.order_by('-created_at')
+
+    return render(request, 'services/service_list.html', {
+        'services': services.select_related('category', 'freelancer'),
+        'stats': stats,
+        'categories': Category.objects.order_by('name'),
+        'cities': CITY_CHOICES,
+    })
 
 
 def service_detail(request, pk):
@@ -12,7 +63,13 @@ def service_detail(request, pk):
     service.views += 1
     service.save(update_fields=['views'])
 
-    return render(request, 'services/service_detail.html', {'service': service})
+    other_services = Service.objects.filter(freelancer=service.freelancer, is_active=True)
+    other_services = other_services.exclude(pk=pk).select_related('category', 'freelancer')
+
+    return render(request, 'services/service_detail.html', {
+        'service': service,
+        'other_services': other_services.order_by('-created_at')[:4],
+    })
 
 
 @login_required

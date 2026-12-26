@@ -225,3 +225,20 @@ textarea {
     border-radius: 50%;
     object-fit: cover;
 }
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0 16px;
+    align-items: end;
+    margin-bottom: 24px;
+    padding: 8px 20px 20px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.filters select,
+.filters input {
+    height: 46px;
+}

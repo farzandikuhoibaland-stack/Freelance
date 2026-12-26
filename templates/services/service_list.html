@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Services{% endblock %}
+
+{% block content %}
+<h1>Services</h1>
+
+<form class="filters" method="get">
+    <div>
+        <label for="q">Search</label>
+        <input type="text" name="q" id="q" value="{{ request.GET.q }}" placeholder="Logo">
+    </div>
+    <div>
+        <label for="category">Category</label>
+        <select name="category" id="category">
+            <option value="">All</option>
+            {% for category in categories %}
+                <option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="price_from">Price from</label>
+        <input type="number" name="price_from" id="price_from" value="{{ request.GET.price_from }}" min="0">
+    </div>
+    <div>
+        <label for="price_to">Price to</label>
+        <input type="number" name="price_to" id="price_to" value="{{ request.GET.price_to }}" min="0">
+    </div>
+    <div>
+        <label for="days">Max days</label>
+        <input type="number" name="days" id="days" value="{{ request.GET.days }}" min="1">
+    </div>
+    <div>
+        <label for="city">City</label>
+        <select name="city" id="city">
+            <option value="">All</option>
+            {% for value, name in cities %}
+                <option value="{{ value }}" {% if request.GET.city == value %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="sort">Sort</label>
+        <select name="sort" id="sort">
+            <option value="">Newest</option>
+            <option value="cheap" {% if request.GET.sort == 'cheap' %}selected{% endif %}>Cheapest</option>
+            <option value="expensive" {% if request.GET.sort == 'expensive' %}selected{% endif %}>Most expensive</option>
+            <option value="fast" {% if request.GET.sort == 'fast' %}selected{% endif %}>Fastest</option>
+        </select>
+    </div>
+    <div>
+        <button class="button" type="submit">Show</button>
+        <a href="{% url 'service-list' %}">Reset</a>
+    </div>
+</form>
+
+<div class="stats">
+    <p>Found: <b>{{ stats.total }}</b></p>
+    {% if stats.total %}
+        <p>Min price: <b>{{ stats.min_price }}</b></p>
+        <p>Max price: <b>{{ stats.max_price }}</b></p>
+        <p>Average price: <b>{{ stats.avg_price|floatformat:0 }}</b></p>
+        <p>Average days: <b>{{ stats.avg_days|floatformat:1 }}</b></p>
+    {% endif %}
+</div>
+
+<div class="cards">
+    {% for service in services %}
+        {% include 'services/card.html' %}
+    {% empty %}
+        <p>Nothing found</p>
+    {% endfor %}
+</div>
+{% endblock %}
