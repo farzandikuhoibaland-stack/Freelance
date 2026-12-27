@@ -20,7 +20,7 @@
         <p class="muted">No reviews</p>
     {% endif %}
 
-    <p class="terms"><b>{{ service.price|money }} so'm</b> <span>{{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</span></p>
+    <p class="terms"><b>{{ service.price }} so'm</b> <span>{{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</span></p>
 
     {% if show_buttons %}
         <div class="actions">

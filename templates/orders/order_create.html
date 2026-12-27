@@ -8,7 +8,7 @@
     <h1>New order</h1>
     <img class="service-photo" src="{{ service.photo.url }}" alt="{{ service.title }}">
     <h2>{{ service.title }}</h2>
-    <p class="price">{{ service.price|money }} so'm</p>
+    <p class="price">{{ service.price }} so'm</p>
     <p>Delivery: {{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</p>
 
     <form method="post">

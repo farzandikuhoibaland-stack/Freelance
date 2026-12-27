@@ -10,7 +10,7 @@
     <p><b>{{ services_count }}</b> active services</p>
     <p><b>{{ orders_count }}</b> orders</p>
     <p><b>{{ done_count }}</b> done orders</p>
-    <p><b>{{ money|money }}</b> so'm in done orders</p>
+    <p><b>{{ money }}</b> so'm in done orders</p>
 </div>
 
 <div class="tables">
@@ -22,7 +22,7 @@
                 <tr>
                     <td><a href="{% url 'category-detail' category.pk %}">{{ category.name }}</a></td>
                     <td>{{ category.total }}</td>
-                    <td>{% if category.total %}{{ category.avg_price|money }}{% else %}-{% endif %}</td>
+                    <td>{% if category.total %}{{ category.avg_price|floatformat:0 }}{% else %}-{% endif %}</td>
                 </tr>
             {% endfor %}
         </table>
@@ -46,7 +46,7 @@
             {% for freelancer in top_freelancers %}
                 <tr>
                     <td><a href="{% url 'freelancer-detail' freelancer.service__freelancer %}">{{ freelancer.service__freelancer__username }}</a></td>
-                    <td>{{ freelancer.total|money }} so'm</td>
+                    <td>{{ freelancer.total }} so'm</td>
                 </tr>
             {% empty %}
                 <tr><td>No done orders yet</td></tr>

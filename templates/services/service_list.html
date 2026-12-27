@@ -60,9 +60,9 @@
 <div class="stats">
     <p>Found: <b>{{ stats.total }}</b></p>
     {% if stats.total %}
-        <p>Min price: <b>{{ stats.min_price|money }} so'm</b></p>
-        <p>Max price: <b>{{ stats.max_price|money }} so'm</b></p>
-        <p>Average price: <b>{{ stats.avg_price|money }} so'm</b></p>
+        <p>Min price: <b>{{ stats.min_price }} so'm</b></p>
+        <p>Max price: <b>{{ stats.max_price }} so'm</b></p>
+        <p>Average price: <b>{{ stats.avg_price|floatformat:0 }} so'm</b></p>
         <p>Average days: <b>{{ stats.avg_days|floatformat:1 }}</b></p>
     {% endif %}
 </div>

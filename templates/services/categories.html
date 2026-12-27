@@ -12,7 +12,7 @@
             <h2>{{ category.name }}</h2>
             <p>Services: {{ category.total }}</p>
             {% if category.total %}
-                <p>Average price: {{ category.avg_price|money }} so'm</p>
+                <p>Average price: {{ category.avg_price|floatformat:0 }} so'm</p>
             {% endif %}
         </a>
     {% empty %}

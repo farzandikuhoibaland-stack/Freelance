@@ -56,7 +56,7 @@
     </div>
 
     <aside class="panel">
-        <p class="price">{{ service.price|money }} so'm</p>
+        <p class="price">{{ service.price }} so'm</p>
         <p>Ready in {{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</p>
         <p class="rating">{% if service.avg_rating %}<span class="stars">{{ service.avg_rating|stars }}</span> {{ service.avg_rating|floatformat:1 }}{% else %}No reviews{% endif %}</p>
 
