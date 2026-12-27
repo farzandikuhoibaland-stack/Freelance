@@ -12,7 +12,6 @@ from django.utils import timezone
 from orders.models import Order
 from services.models import Review
 from services.views import get_services
-
 from .forms import ProfileForm
 from .models import EmailCode, User
 
