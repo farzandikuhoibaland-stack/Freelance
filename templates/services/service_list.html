@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load stars %}
 
 {% block title %}Services{% endblock %}
 
@@ -50,7 +51,7 @@
             <option value="rating" {% if request.GET.sort == 'rating' %}selected{% endif %}>Best rated</option>
         </select>
     </div>
-    <div>
+    <div class="filter-actions">
         <button class="button" type="submit">Show</button>
         <a href="{% url 'service-list' %}">Reset</a>
     </div>
@@ -59,9 +60,9 @@
 <div class="stats">
     <p>Found: <b>{{ stats.total }}</b></p>
     {% if stats.total %}
-        <p>Min price: <b>{{ stats.min_price }}</b></p>
-        <p>Max price: <b>{{ stats.max_price }}</b></p>
-        <p>Average price: <b>{{ stats.avg_price|floatformat:0 }}</b></p>
+        <p>Min price: <b>{{ stats.min_price|money }} so'm</b></p>
+        <p>Max price: <b>{{ stats.max_price|money }} so'm</b></p>
+        <p>Average price: <b>{{ stats.avg_price|money }} so'm</b></p>
         <p>Average days: <b>{{ stats.avg_days|floatformat:1 }}</b></p>
     {% endif %}
 </div>
@@ -70,7 +71,19 @@
     {% for service in services %}
         {% include 'services/card.html' %}
     {% empty %}
-        <p>Nothing found</p>
+        <p>Nothing found. Try fewer filters.</p>
     {% endfor %}
 </div>
+
+{% if services.paginator.num_pages > 1 %}
+    <nav class="pages" aria-label="Pages">
+        {% if services.has_previous %}
+            <a href="{% querystring page=services.previous_page_number %}">Previous</a>
+        {% endif %}
+        <span>Page {{ services.number }} of {{ services.paginator.num_pages }}</span>
+        {% if services.has_next %}
+            <a href="{% querystring page=services.next_page_number %}">Next</a>
+        {% endif %}
+    </nav>
+{% endif %}
 {% endblock %}

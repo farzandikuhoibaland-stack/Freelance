@@ -51,17 +51,13 @@ class Review(models.Model):
     RATING_CHOICES = [(1, '1'), (2, '2'), (3, '3'), (4, '4'), (5, '5')]
 
     service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='reviews')
-    author = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reviews'
-    )
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reviews')
     rating = models.PositiveSmallIntegerField(choices=RATING_CHOICES)
     text = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=['author', 'service'], name='unique_review'),
-        ]
+        constraints = [models.UniqueConstraint(fields=['author', 'service'], name='unique_review'),]
 
     def __str__(self):
         return f'{self.author.username}: {self.rating}'

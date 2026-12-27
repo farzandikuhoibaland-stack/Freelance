@@ -1,9 +1,9 @@
 {% load stars %}
-<div class="card {% if not service.is_active %}paused{% endif %}">
-    <a href="{% url 'service-detail' service.pk %}">
-        <img class="card-photo" src="{{ service.photo.url }}" alt="{{ service.title }}">
+<article class="card {% if not service.is_active %}paused{% endif %}">
+    <a class="cover" href="{% url 'service-detail' service.pk %}">
+        <img src="{{ service.photo.url }}" alt="{{ service.title }}" loading="lazy">
+        {% if not service.is_active %}<span class="badge">PAUSED</span>{% endif %}
     </a>
-    <h3><a href="{% url 'service-detail' service.pk %}">{{ service.title }}</a></h3>
 
     <p class="author">
         {% if service.freelancer.avatar %}
@@ -12,13 +12,15 @@
         <a href="{% url 'freelancer-detail' service.freelancer.pk %}">{{ service.freelancer.username }}</a>
     </p>
 
+    <h3><a href="{% url 'service-detail' service.pk %}">{{ service.title }}</a></h3>
+
     {% if service.avg_rating %}
-        <p>{{ service.avg_rating|stars }} {{ service.avg_rating|floatformat:1 }}</p>
+        <p class="rating"><span class="stars" aria-hidden="true">{{ service.avg_rating|stars }}</span> {{ service.avg_rating|floatformat:1 }}</p>
     {% else %}
-        <p>No reviews</p>
+        <p class="muted">No reviews</p>
     {% endif %}
 
-    <p><b>{{ service.price }} so'm</b> | {{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</p>
+    <p class="terms"><b>{{ service.price|money }} so'm</b> <span>{{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</span></p>
 
     {% if show_buttons %}
         <div class="actions">
@@ -26,9 +28,7 @@
             <a href="{% url 'service-delete' service.pk %}">Delete</a>
             <form action="{% url 'service-pause' service.pk %}" method="post">
                 {% csrf_token %}
-                <button class="link" type="submit">
-                    {% if service.is_active %}Pause{% else %}Activate{% endif %}
-                </button>
+                <button class="link" type="submit">{% if service.is_active %}Pause{% else %}Activate{% endif %}</button>
             </form>
         </div>
     {% endif %}
@@ -39,4 +39,4 @@
             <button class="link" type="submit">💔 Remove</button>
         </form>
     {% endif %}
-</div>
+</article>

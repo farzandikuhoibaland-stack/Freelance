@@ -7,10 +7,8 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ['first_name', 'last_name', 'phone', 'city', 'avatar', 'bio']
-        widgets = {
-            'avatar': forms.FileInput(),
-            'bio': forms.Textarea(attrs={'rows': 4}),
-        }
+        widgets = {'avatar': forms.FileInput(),
+                   'bio': forms.Textarea(attrs={'rows': 4}),}
 
     def clean_phone(self):
         phone = self.cleaned_data['phone']

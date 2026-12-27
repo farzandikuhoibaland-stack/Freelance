@@ -1,27 +1,35 @@
 {% extends 'base.html' %}
 
+{% block hero %}
+<section class="hero">
+    <div class="hero-text">
+        <h1>Find a freelancer for your next project</h1>
+        <p>Choose a service, see the price and the days, and send your order.</p>
+        <form class="search" action="{% url 'service-list' %}" method="get">
+            <input type="search" name="q" aria-label="Search services" placeholder="Logo, website, translation">
+            <button class="button" type="submit">Search</button>
+        </form>
+    </div>
+    <div class="wall">
+        {% for service in new_services %}
+            <a href="{% url 'service-detail' service.pk %}"><img src="{{ service.photo.url }}" alt="{{ service.title }}"></a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
 {% block content %}
-<div class="hero">
-    <h1>Find a freelancer for your next project</h1>
-    <p>Freelancers sell services, clients order them.</p>
-
-    <form class="search" action="{% url 'service-list' %}" method="get">
-        <input type="text" name="q" aria-label="Search">
-        <button class="button" type="submit">Search</button>
-    </form>
-</div>
-
-<h2>Categories</h2>
+<h2 class="first">Categories</h2>
 <div class="categories">
     {% for category in categories %}
-        <a href="{% url 'category-detail' category.pk %}">{{ category.name }} ({{ category.total }})</a>
+        <a href="{% url 'category-detail' category.pk %}">{{ category.name }} <span>{{ category.total }}</span></a>
     {% empty %}
         <p>No categories yet.</p>
     {% endfor %}
 </div>
 
 {% if best_services %}
-    <h2>Best services</h2>
+    <h2>Best rated services</h2>
     <div class="cards">
         {% for service in best_services %}
             {% include 'services/card.html' %}
@@ -29,7 +37,10 @@
     </div>
 {% endif %}
 
-<h2>New services</h2>
+<div class="heading">
+    <h2>New services</h2>
+    <a href="{% url 'service-list' %}">See all services</a>
+</div>
 <div class="cards">
     {% for service in new_services %}
         {% include 'services/card.html' %}
@@ -38,3 +49,4 @@
     {% endfor %}
 </div>
 {% endblock %}
+

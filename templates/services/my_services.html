@@ -16,7 +16,8 @@
     {% for service in services %}
         {% include 'services/card.html' with show_buttons=True %}
     {% empty %}
-        <p>You have no services yet.</p>
+        <p>You have no services yet. <a href="{% url 'service-create' %}">Post your first service</a>.</p>
     {% endfor %}
 </div>
 {% endblock %}
+

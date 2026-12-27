@@ -3,7 +3,7 @@
 {% block title %}{% if form.instance.pk %}Edit service{% else %}Post a service{% endif %}{% endblock %}
 
 {% block content %}
-<form class="panel" method="post" enctype="multipart/form-data">
+<form class="panel wide" method="post" enctype="multipart/form-data">
     {% csrf_token %}
     <h1>{% if form.instance.pk %}Edit service{% else %}Post a service{% endif %}</h1>
 

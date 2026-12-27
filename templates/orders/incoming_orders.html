@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load stars %}
 
 {% block title %}Incoming orders{% endblock %}
 
@@ -7,15 +8,17 @@
 
 {% include 'orders/tabs.html' %}
 
+<div class="orders">
 {% for order in orders %}
     <a class="order" href="{% url 'order-detail' order.pk %}">
         <b>{{ order.service.title }}</b>
         <span>Client: {{ order.client.username }}</span>
-        <span>{{ order.price }} so'm</span>
+        <span>{{ order.price|money }} so'm</span>
         <span>{{ order.created_at|date:"d.m.Y" }}</span>
         <span class="badge {{ order.status }}">{{ order.get_status_display }}</span>
     </a>
 {% empty %}
     <p>No orders here</p>
 {% endfor %}
+</div>
 {% endblock %}

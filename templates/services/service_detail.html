@@ -4,23 +4,28 @@
 {% block title %}{{ service.title }}{% endblock %}
 
 {% block content %}
-<h1>{{ service.title }}</h1>
-
-{% if not service.is_active %}
-    <p><span class="badge">PAUSED</span></p>
-{% endif %}
-
-<p><a href="{% url 'category-detail' service.category.pk %}">{{ service.category.name }}</a> | {{ service.created_at|date:"d.m.Y" }} | Views: {{ service.views }}</p>
-
 <div class="service">
     <div>
+        <p class="muted"><a href="{% url 'category-detail' service.category.pk %}">{{ service.category.name }}</a></p>
+        <h1>{{ service.title }}</h1>
+        {% if not service.is_active %}
+            <p><span class="badge">PAUSED</span></p>
+        {% endif %}
+
         <img class="service-photo" src="{{ service.photo.url }}" alt="{{ service.title }}">
+        <p class="facts">
+            <span>Posted {{ service.created_at|date:"d.m.Y" }}</span>
+            <span>Views: {{ service.views }}</span>
+            <span>Done orders: {{ done_count }}</span>
+            <span>Saved by: {{ saved_count }}</span>
+        </p>
+
         <h2>About this service</h2>
         {{ service.description|linebreaks }}
 
         <h2>Reviews</h2>
         {% if review_form %}
-            <form class="review" action="{% url 'review-create' service.pk %}" method="post">
+            <form class="review-form" action="{% url 'review-create' service.pk %}" method="post">
                 {% csrf_token %}
                 {% for field in review_form %}
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
@@ -35,8 +40,8 @@
 
         {% for review in reviews %}
             <div class="review">
-                <p><b>{{ review.author.username }}</b> | {{ review.created_at|date:"d.m.Y" }}</p>
-                <p>{{ review.rating|stars }}</p>
+                <p><b>{{ review.author.username }}</b> <span class="muted">{{ review.created_at|date:"d.m.Y" }}</span></p>
+                <p class="stars">{{ review.rating|stars }}</p>
                 {{ review.text|linebreaks }}
                 {% if review.author == user %}
                     <form action="{% url 'review-delete' review.pk %}" method="post">
@@ -46,13 +51,14 @@
                 {% endif %}
             </div>
         {% empty %}
-            <p>No reviews yet.</p>
+            <p class="muted">No reviews yet.</p>
         {% endfor %}
     </div>
 
-    <div class="panel">
-        <p class="price">{{ service.price }} so'm</p>
-        <p>Delivery: {{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</p>
+    <aside class="panel">
+        <p class="price">{{ service.price|money }} so'm</p>
+        <p>Ready in {{ service.delivery_days }} day{{ service.delivery_days|pluralize }}</p>
+        <p class="rating">{% if service.avg_rating %}<span class="stars">{{ service.avg_rating|stars }}</span> {{ service.avg_rating|floatformat:1 }}{% else %}No reviews{% endif %}</p>
 
         {% if user != service.freelancer and service.is_active %}
             <a class="button" href="{% url 'order-create' service.pk %}">Order now</a>
@@ -64,35 +70,31 @@
                 <a href="{% url 'service-delete' service.pk %}">Delete</a>
                 <form action="{% url 'service-pause' service.pk %}" method="post">
                     {% csrf_token %}
-                    <button class="link" type="submit">
-                        {% if service.is_active %}Pause{% else %}Activate{% endif %}
-                    </button>
+                    <button class="link" type="submit">{% if service.is_active %}Pause{% else %}Activate{% endif %}</button>
                 </form>
             </div>
         {% elif user.is_authenticated %}
             <form action="{% url 'favorite-toggle' service.pk %}" method="post">
                 {% csrf_token %}
-                <button class="button" type="submit">
-                    {% if is_saved %}💔 Remove{% else %}❤️ Save{% endif %}
-                </button>
+                <button class="button quiet" type="submit">{% if is_saved %}💔 Remove{% else %}❤️ Save{% endif %}</button>
             </form>
         {% else %}
-            <p><a href="{% url 'login' %}">❤️ Save</a></p>
+            <a class="button quiet" href="{% url 'login' %}?next={{ request.path }}">❤️ Save</a>
         {% endif %}
-        <p>Rating: {% if service.avg_rating %}{{ service.avg_rating|stars }} {{ service.avg_rating|floatformat:1 }}{% else %}no reviews{% endif %}</p>
-        <p>Done orders: {{ done_count }}</p>
-        <p>Saved by: {{ saved_count }}</p>
 
-        <h2>Freelancer</h2>
-        {% if service.freelancer.avatar %}
-            <img class="avatar" src="{{ service.freelancer.avatar.url }}" alt="{{ service.freelancer.username }}">
-        {% endif %}
-        <p><a href="{% url 'freelancer-detail' service.freelancer.pk %}">{{ service.freelancer.username }}</a></p>
-        <p>{{ service.freelancer.get_city_display }}</p>
-        {% if freelancer_rating %}
-            <p>{{ freelancer_rating|stars }} {{ freelancer_rating|floatformat:1 }}</p>
-        {% endif %}
-    </div>
+        <div class="freelancer">
+            {% if service.freelancer.avatar %}
+                <img class="avatar" src="{{ service.freelancer.avatar.url }}" alt="">
+            {% endif %}
+            <div>
+                <p><a href="{% url 'freelancer-detail' service.freelancer.pk %}"><b>{{ service.freelancer.username }}</b></a></p>
+                <p class="muted">{{ service.freelancer.get_city_display }}</p>
+                {% if freelancer_rating %}
+                    <p class="rating"><span class="stars">{{ freelancer_rating|stars }}</span> {{ freelancer_rating|floatformat:1 }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
 </div>
 
 {% if other_services %}
@@ -104,3 +106,4 @@
     </div>
 {% endif %}
 {% endblock %}
+

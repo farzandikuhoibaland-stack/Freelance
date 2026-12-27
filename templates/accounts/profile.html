@@ -4,30 +4,33 @@
 {% block title %}Profile{% endblock %}
 
 {% block content %}
-<div class="panel">
+<div class="person">
     {% if user.avatar %}
-        <img class="avatar" src="{{ user.avatar.url }}" alt="{{ user.username }}">
-    {% else %}
-        <p>No avatar</p>
+        <img class="avatar" src="{{ user.avatar.url }}" alt="">
     {% endif %}
-
-    <h1>{{ user.username }}</h1>
-    <p>Name: {{ user.first_name }} {{ user.last_name }}</p>
-    <p>Email: {{ user.email }}</p>
-    <p>Phone: {{ user.phone }}</p>
-    <p>City: {{ user.get_city_display }}</p>
-    <p>Bio: {{ user.bio }}</p>
-
-    <h2>My numbers</h2>
-    <p>My orders: <b>{{ orders_count }}</b></p>
-    <p>My services: <b>{{ services_count }}</b></p>
-    <p>Done orders as a freelancer: <b>{{ done_count }}</b></p>
-    <p>Money earned: <b>{{ money }} so'm</b></p>
-    <p>Rating: {% if avg_rating %}{{ avg_rating|stars }} {{ avg_rating|floatformat:1 }}{% else %}no reviews{% endif %}</p>
-
-    <div class="actions">
-        <a href="{% url 'profile-edit' %}">Edit profile</a>
-        <a href="{% url 'freelancer-detail' user.pk %}">My public page</a>
+    <div>
+        <h1>{{ user.username }}</h1>
+        <p>{{ user.bio|default:"No bio yet." }}</p>
+        <div class="actions">
+            <a href="{% url 'profile-edit' %}">Edit profile</a>
+            <a href="{% url 'freelancer-detail' user.pk %}">My public page</a>
+        </div>
     </div>
 </div>
+
+<div class="numbers">
+    <p><b>{{ orders_count }}</b> my orders</p>
+    <p><b>{{ services_count }}</b> my services</p>
+    <p><b>{{ done_count }}</b> done orders as a freelancer</p>
+    <p><b>{{ money|money }}</b> so'm earned</p>
+    <p><b>{% if avg_rating %}{{ avg_rating|floatformat:1 }}{% else %}-{% endif %}</b> average rating</p>
+</div>
+
+<h2>Contacts</h2>
+<table class="contacts">
+    <tr><th>Name</th><td>{{ user.get_full_name|default:"-" }}</td></tr>
+    <tr><th>Email</th><td>{{ user.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ user.phone|default:"-" }}</td></tr>
+    <tr><th>City</th><td>{{ user.get_city_display|default:"-" }}</td></tr>
+</table>
 {% endblock %}

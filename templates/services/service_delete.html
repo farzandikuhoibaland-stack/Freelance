@@ -7,9 +7,13 @@
     {% csrf_token %}
     <h1>Are you sure?</h1>
     <p>Delete "{{ service.title }}"?</p>
+    {% if orders_count %}
+        <p>This also deletes its orders ({{ orders_count }}) and reviews. To keep them, pause the service.</p>
+    {% endif %}
     <p class="error">{{ error }}</p>
 
     <button class="button danger" type="submit">Delete</button>
     <p><a href="{% url 'service-detail' service.pk %}">Cancel</a></p>
 </form>
 {% endblock %}
+
