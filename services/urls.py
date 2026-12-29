@@ -17,4 +17,10 @@ urlpatterns = [
     path('review-create/<int:pk>/', views.review_create, name='review-create'),
     path('review-delete/<int:pk>/', views.review_delete, name='review-delete'),
     path('stats/', views.stats, name='stats'),
+
+    path('cbv/categories/', views.CategoryListView.as_view(), name='cbv-category-list'),
+    path('cbv/category/<int:pk>/', views.CategoryDetailView.as_view(), name='cbv-category-detail'),
+    path('cbv/category-create/', views.CategoryCreateView.as_view(), name='cbv-category-create'),
+    path('cbv/category-update/<int:pk>/', views.CategoryUpdateView.as_view(), name='cbv-category-update'),
+    path('cbv/category-delete/<int:pk>/', views.CategoryDeleteView.as_view(), name='cbv-category-delete'),
 ]

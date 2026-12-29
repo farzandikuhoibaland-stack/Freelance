@@ -1,7 +1,9 @@
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.views.generic import DetailView, ListView
 from services.models import Service
 from .forms import OrderForm
 from .models import Order
@@ -100,3 +102,41 @@ def incoming_orders(request):
         'statuses': Order.STATUS_CHOICES,
         'status': status,
     })
+
+
+
+
+
+
+
+
+class OrderListView(LoginRequiredMixin, ListView):
+    model = Order
+    template_name = 'orders/my_orders.html'
+    context_object_name = 'orders'
+
+    def get_queryset(self):
+        orders = Order.objects.filter(client=self.request.user)
+        status = self.request.GET.get('status', 'all')
+        if status != 'all':
+            orders = orders.filter(status=status)
+        return orders.select_related('service', 'service__freelancer').order_by('-created_at')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['statuses'] = Order.STATUS_CHOICES
+        context['status'] = self.request.GET.get('status', 'all')
+        return context
+
+
+class OrderDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
+    model = Order
+
+    def test_func(self):
+        order = self.get_object()
+        return self.request.user in [order.client, order.service.freelancer]
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['allowed'] = get_allowed_statuses(self.object, self.request.user)
+        return context

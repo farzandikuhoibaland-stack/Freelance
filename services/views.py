@@ -1,7 +1,10 @@
 from django.contrib.auth.decorators import login_required
-from django.db.models import Avg, Count, Max, Min, Q, Sum
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db.models import Avg, Count, Max, Min, ProtectedError, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from accounts.models import CITY_CHOICES
 from orders.models import Order
 from .forms import ReviewForm, ServiceForm
@@ -301,3 +304,59 @@ def stats(request):
         'top_rated': top_rated,
         'top_ordered': top_ordered,
     })
+
+
+
+
+
+
+
+
+class SuperuserRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_superuser
+
+
+class CategoryListView(ListView):
+    model = Category
+    paginate_by = 20
+
+    def get_queryset(self):
+        return Category.objects.annotate(
+            total=Count('services', filter=Q(services__is_active=True))
+        ).order_by('name')
+
+
+class CategoryDetailView(DetailView):
+    model = Category
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        services = get_services().filter(category=self.object, is_active=True)
+        context['services'] = services.order_by('-created_at')
+        return context
+
+
+class CategoryCreateView(SuperuserRequiredMixin, CreateView):
+    model = Category
+    fields = ['name']
+    success_url = reverse_lazy('cbv-category-list')
+
+
+class CategoryUpdateView(SuperuserRequiredMixin, UpdateView):
+    model = Category
+    fields = ['name']
+    success_url = reverse_lazy('cbv-category-list')
+
+
+class CategoryDeleteView(SuperuserRequiredMixin, DeleteView):
+    model = Category
+    success_url = reverse_lazy('cbv-category-list')
+
+    def form_valid(self, form):
+        # Service.category uses on_delete=PROTECT
+        try:
+            return super().form_valid(form)
+        except ProtectedError:
+            form.add_error(None, "You can't delete this category. It has services.")
+            return self.form_invalid(form)

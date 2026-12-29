@@ -12,4 +12,7 @@ urlpatterns = [
     path('profile/', views.profile, name='profile'),
     path('profile-edit/', views.profile_edit, name='profile-edit'),
     path('freelancer/<int:pk>/', views.freelancer_detail, name='freelancer-detail'),
+
+    path('cbv/profile/', views.ProfileView.as_view(), name='cbv-profile'),
+    path('cbv/profile-edit/', views.ProfileUpdateView.as_view(), name='cbv-profile-edit'),
 ]

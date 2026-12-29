@@ -2,13 +2,16 @@ import secrets
 from datetime import timedelta
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.db.models import Avg, Count, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
 from django.utils import timezone
+from django.views.generic import TemplateView, UpdateView
 from orders.models import Order
 from services.models import Review
 from services.views import get_services
@@ -227,3 +230,35 @@ def freelancer_detail(request, pk):
         'rating': reviews.aggregate(avg=Avg('rating'), count=Count('id')),
         'reviews': reviews.select_related('author', 'service').order_by('-created_at')[:5],
     })
+
+
+
+
+
+
+
+class ProfileView(LoginRequiredMixin, TemplateView):
+    template_name = 'accounts/profile.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        done_orders = Order.objects.filter(service__freelancer=user, status='done')
+        reviews = Review.objects.filter(service__freelancer=user)
+
+        context['orders_count'] = user.orders.count()
+        context['services_count'] = user.services.count()
+        context['done_count'] = done_orders.count()
+        context['money'] = done_orders.aggregate(total=Sum('price'))['total'] or 0
+        context['avg_rating'] = reviews.aggregate(avg=Avg('rating'))['avg']
+        return context
+
+
+class ProfileUpdateView(LoginRequiredMixin, UpdateView):
+    model = User
+    form_class = ProfileForm
+    template_name = 'accounts/profile_edit.html'
+    success_url = reverse_lazy('cbv-profile')
+
+    def get_object(self, queryset=None):
+        return self.request.user

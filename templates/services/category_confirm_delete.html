@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete category{% endblock %}
+
+{% block content %}
+<form class="panel" method="post">
+    {% csrf_token %}
+    <h1>Are you sure?</h1>
+    <p>Delete "{{ object.name }}"?</p>
+    {% for error in form.non_field_errors %}
+        <p class="error">{{ error }}</p>
+    {% endfor %}
+
+    <button class="button danger" type="submit">Delete</button>
+    <p><a href="{% url 'cbv-category-list' %}">Cancel</a></p>
+</form>
+{% endblock %}
